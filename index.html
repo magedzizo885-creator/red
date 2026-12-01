@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Click The Red Button</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#090b13;color:white;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:25px 8%;gap:15px}
+.logo{font-size:23px;font-weight:bold}
+.logo span,h1 span{color:#ff3030}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+button{cursor:pointer}
+nav button,.small-btn{background:#171b29;border:1px solid #303546;color:white;padding:11px 17px;border-radius:10px}
+nav button:hover,.small-btn:hover{border-color:#ff3030}
+main{text-align:center;padding:55px 20px 35px}
+.tag{color:#ff5555;font-size:13px;letter-spacing:3px;margin-bottom:20px}
+h1{font-size:clamp(35px,6vw,65px);margin-bottom:15px}
+.description{color:#999eae;font-size:17px;margin-bottom:45px}
+.red-button{width:190px;height:190px;border-radius:50%;border:8px solid #ff7373;background:linear-gradient(145deg,#ff5555,#c90000);color:white;font-size:24px;font-weight:bold;box-shadow:0 0 35px #ff222255,inset 0 5px 15px #ffffff44;transition:.2s}
+.red-button:hover{transform:scale(1.08);box-shadow:0 0 65px #ff222299}
+.red-button:active{transform:scale(.94)}
+.hint{color:#777e91;margin-top:25px;font-size:13px}
+.result{display:none;max-width:650px;margin:40px auto 0;padding:25px;background:#151a28;border:1px solid #30374b;border-radius:18px;text-align:left}
+.result h2{margin-bottom:12px}
+.result p{color:#9ba3b5;margin-bottom:20px;line-height:1.5}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap}
+.result-actions button{padding:12px 18px;border-radius:9px;border:none;font-weight:bold}
+.visit{background:#ff3030;color:white}
+.favorite,.another{background:#272e40;color:white}
+section{max-width:1000px;margin:65px auto;padding:0 20px}
+.section-title{font-size:25px;margin-bottom:20px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.category{background:#151a28;border:1px solid #30374b;padding:25px 10px;border-radius:15px;text-align:center;cursor:pointer;transition:.2s}
+.category:hover,.category.selected{border-color:#ff3030;background:#21151c;transform:translateY(-4px)}
+.emoji{font-size:35px;margin-bottom:12px}
+.category h3{margin-bottom:8px}
+.category p{font-size:13px;color:#8b93a5}
+.list{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#151a28;padding:16px;border-radius:10px;gap:10px}
+.item a{color:#ff6464;text-decoration:none}
+.item button{background:transparent;color:#ff5555;border:none;font-size:20px}
+footer{text-align:center;padding:35px;color:#747b8e;border-top:1px solid #252a38}
+@media(max-width:700px){
+header{flex-direction:column}
+.categories{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:400px){.categories{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">CLICK THE <span>RED BUTTON.</span></div>
+<nav>
+<button onclick="showList('favorites')">❤️ Favorites</button>
+<button onclick="showList('history')">📜 History</button>
+</nav>
+</header>
+
+<main>
+<div class="tag">THE INTERNET IS YOUR PLAYGROUND</div>
+<h1>Feeling <span>Curious?</span></h1>
+<p class="description">One click. One random website. Endless discoveries.</p>
+
+<button class="red-button" onclick="discover()">CLICK ME!</button>
+<div class="hint">OR PRESS SPACE TO EXPLORE</div>
+
+<div class="result" id="result">
+<h2 id="siteName"></h2>
+<p id="siteDescription"></p>
+<div class="result-actions">
+<button class="visit" onclick="visitSite()">Visit Website ↗</button>
+<button class="favorite" onclick="saveFavorite()">❤️ Save</button>
+<button class="another" onclick="discover()">🔄 Another</button>
+</div>
+</div>
+</main>
+
+<section>
+<h2 class="section-title">Choose Your Adventure</h2>
+<div class="categories">
+
+<div class="category selected" onclick="chooseCategory('all',this)">
+<div class="emoji">🌐</div>
+<h3>Everything</h3>
+<p>Discover anything</p>
+</div>
+
+<div class="category" onclick="chooseCategory('games',this)">
+<div class="emoji">🎮</div>
+<h3>Games</h3>
+<p>Play something fun</p>
+</div>
+
+<div class="category" onclick="chooseCategory('art',this)">
+<div class="emoji">🎨</div>
+<h3>Art & Creative</h3>
+<p>Explore creativity</p>
+</div>
+
+<div class="category" onclick="chooseCategory('fun',this)">
+<div class="emoji">👽</div>
+<h3>Weird & Fun</h3>
+<p>Find strange things</p>
+</div>
+
+</div>
+</section>
+
+<section id="savedSection" style="display:none">
+<h2 class="section-title" id="listTitle"></h2>
+<div class="list" id="list"></div>
+</section>
+
+<footer>
+Made for curious people. ❤️<br><br>
+Click The Red Button © 2026
+</footer>
+
+<script>
+
+const websites = [
+
+{name:"Neal.fun",url:"https://neal.fun/",description:"Explore amazing interactive experiments.",category:"fun"},
+{name:"The Useless Web",url:"https://theuselessweb.com/",description:"Discover random and funny websites.",category:"fun"},
+{name:"2048",url:"https://play2048.co/",description:"Play the popular number puzzle game.",category:"games"},
+{name:"Quick, Draw!",url:"https://quickdraw.withgoogle.com/",description:"Draw something and let AI guess it.",category:"games"},
+{name:"Chrome Music Lab",url:"https://musiclab.chromeexperiments.com/",description:"Create music with interactive experiments.",category:"art"},
+{name:"GeoGuessr",url:"https://www.geoguessr.com/",description:"Explore the world and guess locations.",category:"games"},
+{name:"A Soft Murmur",url:"https://asoftmurmur.com/",description:"Create relaxing background sounds.",category:"fun"},
+{name:"Patatap",url:"https://patatap.com/",description:"Make music and animations with your keyboard.",category:"art"},
+{name:"Little Alchemy 2",url:"https://littlealchemy2.com/",description:"Combine elements to discover new things.",category:"games"},
+{name:"Window Swap",url:"https://www.window-swap.com/",description:"Look through windows around the world.",category:"fun"},
+{name:"Radio Garden",url:"https://radio.garden/",description:"Listen to radio stations around the world.",category:"fun"},
+{name:"Silk",url:"https://weavesilk.com/",description:"Create beautiful glowing digital art.",category:"art"},
+
+{name:"Akinator",url:"https://en.akinator.com/",description:"Think of a character and let the genie guess.",category:"games"},
+{name:"Pointer Pointer",url:"https://pointerpointer.com/",description:"People point directly at your mouse cursor.",category:"fun"},
+{name:"This Is Sand",url:"https://thisissand.com/",description:"Create amazing sand art.",category:"art"},
+{name:"Infinite Craft",url:"https://neal.fun/infinite-craft/",description:"Combine elements to discover new things.",category:"games"},
+{name:"AutoDraw",url:"https://www.autodraw.com/",description:"Draw with help from artificial intelligence.",category:"art"},
+{name:"Blob Opera",url:"https://artsandculture.google.com/experiment/blob-opera/AAHWrq360NcGbw",description:"Create music with colorful singing blobs.",category:"art"},
+{name:"Incredibox",url:"https://www.incredibox.com/",description:"Create your own music beats.",category:"art"},
+{name:"Zoomquilt",url:"https://zoomquilt.org/",description:"Explore an endless zooming painting.",category:"art"},
+{name:"Stellarium",url:"https://stellarium-web.org/",description:"Explore the stars and planets.",category:"fun"},
+{name:"NASA Eyes",url:"https://eyes.nasa.gov/",description:"Explore space in 3D.",category:"fun"},
+{name:"Internet Archive",url:"https://archive.org/",description:"Discover old games, books and videos.",category:"fun"},
+{name:"Google Arts & Culture",url:"https://artsandculture.google.com/",description:"Discover art and amazing places.",category:"art"},
+{name:"Atlas Obscura",url:"https://www.atlasobscura.com/",description:"Discover unusual places around the world.",category:"fun"},
+{name:"The Pudding",url:"https://pudding.cool/",description:"Explore interesting interactive stories.",category:"fun"},
+{name:"MapCrunch",url:"https://www.mapcrunch.com/",description:"Travel to a random place in the world.",category:"fun"},
+{name:"Typatone",url:"https://typatone.com/",description:"Turn your typing into music.",category:"art"},
+{name:"Every Noise at Once",url:"https://everynoise.com/",description:"Explore different music genres.",category:"art"},
+{name:"Sporcle",url:"https://www.sporcle.com/",description:"Play thousands of quizzes.",category:"games"},
+{name:"The Password Game",url:"https://neal.fun/password-game/",description:"Create a password with crazy rules.",category:"games"},
+{name:"The Evolution of Trust",url:"https://ncase.me/trust/",description:"Play a game about trust and cooperation.",category:"games"},
+{name:"Sandboxels",url:"https://sandboxels.r74n.com/",description:"Experiment with hundreds of materials.",category:"games"},
+{name:"Semantris",url:"https://research.google/experiments/semantris/",description:"Play a word association game.",category:"games"},
+{name:"Coolors",url:"https://coolors.co/",description:"Generate beautiful color palettes.",category:"art"},
+{name:"Excalidraw",url:"https://excalidraw.com/",description:"Draw diagrams and creative sketches.",category:"art"},
+{name:"Photopea",url:"https://www.photopea.com/",description:"Edit images directly in your browser.",category:"art"},
+{name:"Squoosh",url:"https://squoosh.app/",description:"Compress and optimize images.",category:"art"},
+{name:"Library of Babel",url:"https://libraryofbabel.info/",description:"Explore a strange infinite library.",category:"fun"},
+{name:"Noclip",url:"https://noclip.website/",description:"Explore 3D environments from video games.",category:"games"},
+{name:"Windows 93",url:"https://www.windows93.net/",description:"Explore a strange retro computer.",category:"fun"},
+{name:"Explore.org",url:"https://explore.org/livecams",description:"Watch live cameras of animals and nature.",category:"fun"}
+
+];
+
+let currentCategory = "all";
+let currentSite = null;
+let previousSites = [];
+
+let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+let history = JSON.parse(localStorage.getItem("history") || "[]");
+
+function chooseCategory(category,element){
+currentCategory=category;
+document.querySelectorAll(".category").forEach(item=>item.classList.remove("selected"));
+element.classList.add("selected");
+previousSites=[];
+document.getElementById("result").style.display="none";
+}
+
+function discover(){
+
+let available=websites.filter(site=>
+currentCategory==="all" || site.category===currentCategory
+);
+
+let remaining=available.filter(site=>!previousSites.includes(site.url));
+
+if(remaining.length===0){
+previousSites=[];
+remaining=available;
+}
+
+let randomIndex=Math.floor(Math.random()*remaining.length);
+currentSite=remaining[randomIndex];
+
+previousSites.push(currentSite.url);
+
+document.getElementById("siteName").textContent=currentSite.name;
+document.getElementById("siteDescription").textContent=currentSite.description;
+document.getElementById("result").style.display="block";
+
+history=history.filter(site=>site.url!==currentSite.url);
+history.unshift(currentSite);
+history=history.slice(0,50);
+
+localStorage.setItem("history",JSON.stringify(history));
+
+document.getElementById("result").scrollIntoView({
+behavior:"smooth",block:"nearest"
+});
+}
+
+function visitSite(){
+if(currentSite){
+window.open(currentSite.url,"_blank","noopener,noreferrer");
+}
+}
+
+function saveFavorite(){
+if(!currentSite)return;
+
+if(favorites.some(site=>site.url===currentSite.url)){
+alert("Already in your favorites!");
+return;
+}
+
+favorites.push(currentSite);
+localStorage.setItem("favorites",JSON.stringify(favorites));
+alert("Added to favorites! ❤️");
+}
+
+function showList(type){
+
+let data=type==="favorites"?favorites:history;
+
+document.getElementById("savedSection").style.display="block";
+document.getElementById("listTitle").textContent=
+type==="favorites"?"❤️ Your Favorites":"📜 Your History";
+
+let container=document.getElementById("list");
+container.innerHTML="";
+
+if(data.length===0){
+container.textContent="Nothing here yet. Start exploring!";
+}
+
+data.forEach((site,index)=>{
+
+let item=document.createElement("div");
+item.className="item";
+
+let info=document.createElement("div");
+let name=document.createElement("strong");
+name.textContent=site.name;
+
+let desc=document.createElement("p");
+desc.textContent=site.description;
+desc.style.cssText="color:#888;margin-top:6px;font-size:13px";
+
+info.append(name,desc);
+
+let actions=document.createElement("div");
+let link=document.createElement("a");
+link.href=site.url;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent="Visit ↗";
+actions.append(link);
+
+if(type==="favorites"){
+let remove=document.createElement("button");
+remove.textContent=" ✕ ";
+remove.onclick=()=>{
+favorites.splice(index,1);
+localStorage.setItem("favorites",JSON.stringify(favorites));
+showList("favorites");
+};
+actions.append(remove);
+}
+
+item.append(info,actions);
+container.append(item);
+
+});
+
+document.getElementById("savedSection").scrollIntoView({behavior:"smooth"});
+}
+
+document.addEventListener("keydown",event=>{
+if(event.code==="Space" &&
+!["INPUT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName)){
+event.preventDefault();
+discover();
+}
+});
+
+</script>
+</body>
+</html>
